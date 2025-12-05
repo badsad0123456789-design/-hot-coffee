@@ -1,0 +1,35 @@
+// internal/handler/report_handler.go
+package main
+
+import (
+	"log/slog"
+	"net/http"
+)
+
+type ReportHandler struct {
+	reportService ReportService
+}
+
+func NewReportHandler(reportService ReportService) *ReportHandler {
+	return &ReportHandler{reportService: reportService}
+}
+
+func (h *ReportHandler) GetTotalSales(w http.ResponseWriter, r *http.Request) {
+	total, err := h.reportService.GetTotalSales()
+	if err != nil {
+		slog.Error("Failed to calculate total sales", "error", err)
+		RespondError(w, http.StatusInternalServerError, "Failed to calculate total sales")
+		return
+	}
+	RespondJSON(w, http.StatusOK, map[string]float64{"total_sales": total})
+}
+
+func (h *ReportHandler) GetPopularItems(w http.ResponseWriter, r *http.Request) {
+	items, err := h.reportService.GetPopularItems()
+	if err != nil {
+		slog.Error("Failed to get popular items", "error", err)
+		RespondError(w, http.StatusInternalServerError, "Failed to get popular items")
+		return
+	}
+	RespondJSON(w, http.StatusOK, items)
+}
