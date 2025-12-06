@@ -1,35 +1,39 @@
-// internal/service/inventory_service.go
-package main
+package service
+
+import (
+	"hot-coffee/internal/repository"
+	"hot-coffee/models"
+)
 
 type InventoryService interface {
-	CreateInventoryItem(item *InventoryItem) error
-	GetAllInventoryItems() ([]*InventoryItem, error)
-	GetInventoryItemByID(id string) (*InventoryItem, error)
-	UpdateInventoryItem(item *InventoryItem) error
+	CreateInventoryItem(item *models.InventoryItem) error
+	GetAllInventoryItems() ([]*models.InventoryItem, error)
+	GetInventoryItemByID(id string) (*models.InventoryItem, error)
+	UpdateInventoryItem(item *models.InventoryItem) error
 	DeleteInventoryItem(id string) error
 }
 
 type InventoryServiceImpl struct {
-	inventoryRepo InventoryRepository
+	inventoryRepo repository.InventoryRepository
 }
 
-func NewInventoryService(inventoryRepo InventoryRepository) *InventoryServiceImpl {
+func NewInventoryService(inventoryRepo repository.InventoryRepository) *InventoryServiceImpl {
 	return &InventoryServiceImpl{inventoryRepo: inventoryRepo}
 }
 
-func (s *InventoryServiceImpl) CreateInventoryItem(item *InventoryItem) error {
+func (s *InventoryServiceImpl) CreateInventoryItem(item *models.InventoryItem) error {
 	return s.inventoryRepo.Create(item)
 }
 
-func (s *InventoryServiceImpl) GetAllInventoryItems() ([]*InventoryItem, error) {
+func (s *InventoryServiceImpl) GetAllInventoryItems() ([]*models.InventoryItem, error) {
 	return s.inventoryRepo.GetAll()
 }
 
-func (s *InventoryServiceImpl) GetInventoryItemByID(id string) (*InventoryItem, error) {
+func (s *InventoryServiceImpl) GetInventoryItemByID(id string) (*models.InventoryItem, error) {
 	return s.inventoryRepo.GetByID(id)
 }
 
-func (s *InventoryServiceImpl) UpdateInventoryItem(item *InventoryItem) error {
+func (s *InventoryServiceImpl) UpdateInventoryItem(item *models.InventoryItem) error {
 	return s.inventoryRepo.Update(item)
 }
 

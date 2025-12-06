@@ -1,5 +1,5 @@
 // models/order.go
-package main
+package models
 
 type Order struct {
 	ID           string      `json:"order_id"`

@@ -1,19 +1,19 @@
-// internal/dal/inventory_repository.go
-package main
+package repository
 
 import (
 	"encoding/json"
 	"fmt"
+	"hot-coffee/models"
 	"os"
 	"path/filepath"
 	"sync"
 )
 
 type InventoryRepository interface {
-	Create(item *InventoryItem) error
-	GetAll() ([]*InventoryItem, error)
-	GetByID(id string) (*InventoryItem, error)
-	Update(item *InventoryItem) error
+	Create(item *models.InventoryItem) error
+	GetAll() ([]*models.InventoryItem, error)
+	GetByID(id string) (*models.InventoryItem, error)
+	Update(item *models.InventoryItem) error
 	Delete(id string) error
 	DeductIngredients(ingredients map[string]float64) error
 }
@@ -29,21 +29,21 @@ func NewJSONInventoryRepository(dataDir string) *JSONInventoryRepository {
 	}
 }
 
-func (r *JSONInventoryRepository) load() ([]*InventoryItem, error) {
+func (r *JSONInventoryRepository) load() ([]*models.InventoryItem, error) {
 	r.mu.RLock()
 	defer r.mu.RUnlock()
 
 	data, err := os.ReadFile(r.filePath)
 	if os.IsNotExist(err) {
-		return []*InventoryItem{}, nil
+		return []*models.InventoryItem{}, nil
 	}
 	if err != nil {
 		return nil, err
 	}
 
-	var items []*InventoryItem
+	var items []*models.InventoryItem
 	if len(data) == 0 {
-		return []*InventoryItem{}, nil
+		return []*models.InventoryItem{}, nil
 	}
 	if err := json.Unmarshal(data, &items); err != nil {
 		return nil, err
@@ -51,7 +51,7 @@ func (r *JSONInventoryRepository) load() ([]*InventoryItem, error) {
 	return items, nil
 }
 
-func (r *JSONInventoryRepository) save(items []*InventoryItem) error {
+func (r *JSONInventoryRepository) save(items []*models.InventoryItem) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 
@@ -62,7 +62,7 @@ func (r *JSONInventoryRepository) save(items []*InventoryItem) error {
 	return os.WriteFile(r.filePath, data, 0644)
 }
 
-func (r *JSONInventoryRepository) Create(item *InventoryItem) error {
+func (r *JSONInventoryRepository) Create(item *models.InventoryItem) error {
 	items, err := r.load()
 	if err != nil {
 		return err
@@ -71,11 +71,11 @@ func (r *JSONInventoryRepository) Create(item *InventoryItem) error {
 	return r.save(items)
 }
 
-func (r *JSONInventoryRepository) GetAll() ([]*InventoryItem, error) {
+func (r *JSONInventoryRepository) GetAll() ([]*models.InventoryItem, error) {
 	return r.load()
 }
 
-func (r *JSONInventoryRepository) GetByID(id string) (*InventoryItem, error) {
+func (r *JSONInventoryRepository) GetByID(id string) (*models.InventoryItem, error) {
 	items, err := r.load()
 	if err != nil {
 		return nil, err
@@ -88,7 +88,7 @@ func (r *JSONInventoryRepository) GetByID(id string) (*InventoryItem, error) {
 	return nil, nil
 }
 
-func (r *JSONInventoryRepository) Update(item *InventoryItem) error {
+func (r *JSONInventoryRepository) Update(item *models.InventoryItem) error {
 	items, err := r.load()
 	if err != nil {
 		return err

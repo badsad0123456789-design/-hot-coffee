@@ -1,15 +1,14 @@
-// models/order.go
-package main
+package models
 
-type Order struct {
-	ID           string      `json:"order_id"`
-	CustomerName string      `json:"customer_name"`
-	Items        []OrderItem `json:"items"`
-	Status       string      `json:"status"`
-	CreatedAt    string      `json:"created_at"`
+type MenuItem struct {
+	ID          string               `json:"product_id"`
+	Name        string               `json:"name"`
+	Description string               `json:"description"`
+	Price       float64              `json:"price"`
+	Ingredients []MenuItemIngredient `json:"ingredients"`
 }
 
-type OrderItem struct {
-	ProductID string `json:"product_id"`
-	Quantity  int    `json:"quantity"`
+type MenuItemIngredient struct {
+	IngredientID string  `json:"ingredient_id"`
+	Quantity     float64 `json:"quantity"`
 }

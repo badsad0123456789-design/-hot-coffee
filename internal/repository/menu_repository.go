@@ -1,19 +1,19 @@
-// internal/dal/menu_repository.go
-package main
+package repository
 
 import (
 	"encoding/json"
 	"fmt"
+	"hot-coffee/models"
 	"os"
 	"path/filepath"
 	"sync"
 )
 
 type MenuRepository interface {
-	Create(item *MenuItem) error
-	GetAll() ([]*MenuItem, error)
-	GetByID(id string) (*MenuItem, error)
-	Update(item *MenuItem) error
+	Create(item *models.MenuItem) error
+	GetAll() ([]*models.MenuItem, error)
+	GetByID(id string) (*models.MenuItem, error)
+	Update(item *models.MenuItem) error
 	Delete(id string) error
 }
 
@@ -28,21 +28,21 @@ func NewJSONMenuRepository(dataDir string) *JSONMenuRepository {
 	}
 }
 
-func (r *JSONMenuRepository) load() ([]*MenuItem, error) {
+func (r *JSONMenuRepository) load() ([]*models.MenuItem, error) {
 	r.mu.RLock()
 	defer r.mu.RUnlock()
 
 	data, err := os.ReadFile(r.filePath)
 	if os.IsNotExist(err) {
-		return []*MenuItem{}, nil
+		return []*models.MenuItem{}, nil
 	}
 	if err != nil {
 		return nil, err
 	}
 
-	var items []*MenuItem
+	var items []*models.MenuItem
 	if len(data) == 0 {
-		return []*MenuItem{}, nil
+		return []*models.MenuItem{}, nil
 	}
 	if err := json.Unmarshal(data, &items); err != nil {
 		return nil, err
@@ -50,7 +50,7 @@ func (r *JSONMenuRepository) load() ([]*MenuItem, error) {
 	return items, nil
 }
 
-func (r *JSONMenuRepository) save(items []*MenuItem) error {
+func (r *JSONMenuRepository) save(items []*models.MenuItem) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 
@@ -61,7 +61,7 @@ func (r *JSONMenuRepository) save(items []*MenuItem) error {
 	return os.WriteFile(r.filePath, data, 0644)
 }
 
-func (r *JSONMenuRepository) Create(item *MenuItem) error {
+func (r *JSONMenuRepository) Create(item *models.MenuItem) error {
 	items, err := r.load()
 	if err != nil {
 		return err
@@ -70,11 +70,11 @@ func (r *JSONMenuRepository) Create(item *MenuItem) error {
 	return r.save(items)
 }
 
-func (r *JSONMenuRepository) GetAll() ([]*MenuItem, error) {
+func (r *JSONMenuRepository) GetAll() ([]*models.MenuItem, error) {
 	return r.load()
 }
 
-func (r *JSONMenuRepository) GetByID(id string) (*MenuItem, error) {
+func (r *JSONMenuRepository) GetByID(id string) (*models.MenuItem, error) {
 	items, err := r.load()
 	if err != nil {
 		return nil, err
@@ -87,7 +87,7 @@ func (r *JSONMenuRepository) GetByID(id string) (*MenuItem, error) {
 	return nil, nil
 }
 
-func (r *JSONMenuRepository) Update(item *MenuItem) error {
+func (r *JSONMenuRepository) Update(item *models.MenuItem) error {
 	items, err := r.load()
 	if err != nil {
 		return err

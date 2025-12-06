@@ -1,35 +1,39 @@
-// internal/service/menu_service.go
-package main
+package service
+
+import (
+	"hot-coffee/internal/repository"
+	"hot-coffee/models"
+)
 
 type MenuService interface {
-	CreateMenuItem(item *MenuItem) error
-	GetAllMenuItems() ([]*MenuItem, error)
-	GetMenuItemByID(id string) (*MenuItem, error)
-	UpdateMenuItem(item *MenuItem) error
+	CreateMenuItem(item *models.MenuItem) error
+	GetAllMenuItems() ([]*models.MenuItem, error)
+	GetMenuItemByID(id string) (*models.MenuItem, error)
+	UpdateMenuItem(item *models.MenuItem) error
 	DeleteMenuItem(id string) error
 }
 
 type MenuServiceImpl struct {
-	menuRepo MenuRepository
+	menuRepo repository.MenuRepository
 }
 
-func NewMenuService(menuRepo MenuRepository) *MenuServiceImpl {
+func NewMenuService(menuRepo repository.MenuRepository) *MenuServiceImpl {
 	return &MenuServiceImpl{menuRepo: menuRepo}
 }
 
-func (s *MenuServiceImpl) CreateMenuItem(item *MenuItem) error {
+func (s *MenuServiceImpl) CreateMenuItem(item *models.MenuItem) error {
 	return s.menuRepo.Create(item)
 }
 
-func (s *MenuServiceImpl) GetAllMenuItems() ([]*MenuItem, error) {
+func (s *MenuServiceImpl) GetAllMenuItems() ([]*models.MenuItem, error) {
 	return s.menuRepo.GetAll()
 }
 
-func (s *MenuServiceImpl) GetMenuItemByID(id string) (*MenuItem, error) {
+func (s *MenuServiceImpl) GetMenuItemByID(id string) (*models.MenuItem, error) {
 	return s.menuRepo.GetByID(id)
 }
 
-func (s *MenuServiceImpl) UpdateMenuItem(item *MenuItem) error {
+func (s *MenuServiceImpl) UpdateMenuItem(item *models.MenuItem) error {
 	return s.menuRepo.Update(item)
 }
 

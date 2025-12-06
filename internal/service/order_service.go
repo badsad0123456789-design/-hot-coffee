@@ -1,24 +1,27 @@
-// internal/service/order_service.go
-package main
+package service
 
-import "fmt"
+import (
+	"fmt"
+	"hot-coffee/internal/repository"
+	"hot-coffee/models"
+)
 
 type OrderService interface {
-	CreateOrder(order *Order) error
-	GetAllOrders() ([]*Order, error)
-	GetOrderByID(id string) (*Order, error)
-	UpdateOrder(order *Order) error
+	CreateOrder(order *models.Order) error
+	GetAllOrders() ([]*models.Order, error)
+	GetOrderByID(id string) (*models.Order, error)
+	UpdateOrder(order *models.Order) error
 	DeleteOrder(id string) error
 	CloseOrder(id string) error
 }
 
 type OrderServiceImpl struct {
-	orderRepo     OrderRepository
-	menuRepo      MenuRepository
-	inventoryRepo InventoryRepository
+	orderRepo     repository.OrderRepository
+	menuRepo      repository.MenuRepository
+	inventoryRepo repository.InventoryRepository
 }
 
-func NewOrderService(orderRepo OrderRepository, menuRepo MenuRepository, inventoryRepo InventoryRepository) *OrderServiceImpl {
+func NewOrderService(orderRepo repository.OrderRepository, menuRepo repository.MenuRepository, inventoryRepo repository.InventoryRepository) *OrderServiceImpl {
 	return &OrderServiceImpl{
 		orderRepo:     orderRepo,
 		menuRepo:      menuRepo,
@@ -26,7 +29,7 @@ func NewOrderService(orderRepo OrderRepository, menuRepo MenuRepository, invento
 	}
 }
 
-func (s *OrderServiceImpl) CreateOrder(order *Order) error {
+func (s *OrderServiceImpl) CreateOrder(order *models.Order) error {
 	requiredIngredients := make(map[string]float64)
 
 	for _, item := range order.Items {
@@ -74,15 +77,15 @@ func (s *OrderServiceImpl) CreateOrder(order *Order) error {
 	return s.orderRepo.Create(order)
 }
 
-func (s *OrderServiceImpl) GetAllOrders() ([]*Order, error) {
+func (s *OrderServiceImpl) GetAllOrders() ([]*models.Order, error) {
 	return s.orderRepo.GetAll()
 }
 
-func (s *OrderServiceImpl) GetOrderByID(id string) (*Order, error) {
+func (s *OrderServiceImpl) GetOrderByID(id string) (*models.Order, error) {
 	return s.orderRepo.GetByID(id)
 }
 
-func (s *OrderServiceImpl) UpdateOrder(order *Order) error {
+func (s *OrderServiceImpl) UpdateOrder(order *models.Order) error {
 	return s.orderRepo.Update(order)
 }
 

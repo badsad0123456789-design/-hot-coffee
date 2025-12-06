@@ -1,5 +1,4 @@
-// models/inventory_item.go
-package main
+package models
 
 type InventoryItem struct {
 	IngredientID string  `json:"ingredient_id"`

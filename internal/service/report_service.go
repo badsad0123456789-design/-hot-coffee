@@ -1,5 +1,8 @@
-// internal/service/report_service.go
-package main
+package service
+
+import (
+	"hot-coffee/internal/repository"
+)
 
 type ReportService interface {
 	GetTotalSales() (float64, error)
@@ -7,11 +10,11 @@ type ReportService interface {
 }
 
 type ReportServiceImpl struct {
-	orderRepo OrderRepository
-	menuRepo  MenuRepository
+	orderRepo repository.OrderRepository
+	menuRepo  repository.MenuRepository
 }
 
-func NewReportService(orderRepo OrderRepository, menuRepo MenuRepository) *ReportServiceImpl {
+func NewReportService(orderRepo repository.OrderRepository, menuRepo repository.MenuRepository) *ReportServiceImpl {
 	return &ReportServiceImpl{
 		orderRepo: orderRepo,
 		menuRepo:  menuRepo,

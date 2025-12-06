@@ -1,9 +1,11 @@
-// cmd/main.go
 package main
 
 import (
 	"flag"
 	"fmt"
+	"hot-coffee/internal/handler"
+	"hot-coffee/internal/repository"
+	"hot-coffee/internal/service"
 	"log/slog"
 	"net/http"
 	"os"
@@ -41,21 +43,21 @@ func main() {
 	}
 
 	// Initialize repositories
-	orderRepo := NewJSONOrderRepository(*dataDir)
-	menuRepo := NewJSONMenuRepository(*dataDir)
-	inventoryRepo := NewJSONInventoryRepository(*dataDir)
+	orderRepo := repository.NewJSONOrderRepository(*dataDir)
+	menuRepo := repository.NewJSONMenuRepository(*dataDir)
+	inventoryRepo := repository.NewJSONInventoryRepository(*dataDir)
 
 	// Initialize services
-	orderService := NewOrderService(orderRepo, menuRepo, inventoryRepo)
-	menuService := NewMenuService(menuRepo)
-	inventoryService := NewInventoryService(inventoryRepo)
-	reportService := NewReportService(orderRepo, menuRepo)
+	orderService := service.NewOrderService(orderRepo, menuRepo, inventoryRepo)
+	menuService := service.NewMenuService(menuRepo)
+	inventoryService := service.NewInventoryService(inventoryRepo)
+	reportService := service.NewReportService(orderRepo, menuRepo)
 
 	// Initialize handlers
-	orderHandler := NewOrderHandler(orderService)
-	menuHandler := NewMenuHandler(menuService)
-	inventoryHandler := NewInventoryHandler(inventoryService)
-	reportHandler := NewReportHandler(reportService)
+	orderHandler := handler.NewOrderHandler(orderService)
+	menuHandler := handler.NewMenuHandler(menuService)
+	inventoryHandler := handler.NewInventoryHandler(inventoryService)
+	reportHandler := handler.NewReportHandler(reportService)
 
 	// Setup routes
 	mux := http.NewServeMux()

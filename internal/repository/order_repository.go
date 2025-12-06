@@ -1,19 +1,19 @@
-// internal/dal/order_repository.go
-package main
+package repository
 
 import (
 	"encoding/json"
 	"fmt"
+	"hot-coffee/models"
 	"os"
 	"path/filepath"
 	"sync"
 )
 
 type OrderRepository interface {
-	Create(order *Order) error
-	GetAll() ([]*Order, error)
-	GetByID(id string) (*Order, error)
-	Update(order *Order) error
+	Create(order *models.Order) error
+	GetAll() ([]*models.Order, error)
+	GetByID(id string) (*models.Order, error)
+	Update(order *models.Order) error
 	Delete(id string) error
 }
 
@@ -28,21 +28,21 @@ func NewJSONOrderRepository(dataDir string) *JSONOrderRepository {
 	}
 }
 
-func (r *JSONOrderRepository) load() ([]*Order, error) {
+func (r *JSONOrderRepository) load() ([]*models.Order, error) {
 	r.mu.RLock()
 	defer r.mu.RUnlock()
 
 	data, err := os.ReadFile(r.filePath)
 	if os.IsNotExist(err) {
-		return []*Order{}, nil
+		return []*models.Order{}, nil
 	}
 	if err != nil {
 		return nil, err
 	}
 
-	var orders []*Order
+	var orders []*models.Order
 	if len(data) == 0 {
-		return []*Order{}, nil
+		return []*models.Order{}, nil
 	}
 	if err := json.Unmarshal(data, &orders); err != nil {
 		return nil, err
@@ -50,7 +50,7 @@ func (r *JSONOrderRepository) load() ([]*Order, error) {
 	return orders, nil
 }
 
-func (r *JSONOrderRepository) save(orders []*Order) error {
+func (r *JSONOrderRepository) save(orders []*models.Order) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 
@@ -61,7 +61,7 @@ func (r *JSONOrderRepository) save(orders []*Order) error {
 	return os.WriteFile(r.filePath, data, 0644)
 }
 
-func (r *JSONOrderRepository) Create(order *Order) error {
+func (r *JSONOrderRepository) Create(order *models.Order) error {
 	orders, err := r.load()
 	if err != nil {
 		return err
@@ -70,11 +70,11 @@ func (r *JSONOrderRepository) Create(order *Order) error {
 	return r.save(orders)
 }
 
-func (r *JSONOrderRepository) GetAll() ([]*Order, error) {
+func (r *JSONOrderRepository) GetAll() ([]*models.Order, error) {
 	return r.load()
 }
 
-func (r *JSONOrderRepository) GetByID(id string) (*Order, error) {
+func (r *JSONOrderRepository) GetByID(id string) (*models.Order, error) {
 	orders, err := r.load()
 	if err != nil {
 		return nil, err
@@ -87,7 +87,7 @@ func (r *JSONOrderRepository) GetByID(id string) (*Order, error) {
 	return nil, nil
 }
 
-func (r *JSONOrderRepository) Update(order *Order) error {
+func (r *JSONOrderRepository) Update(order *models.Order) error {
 	orders, err := r.load()
 	if err != nil {
 		return err
